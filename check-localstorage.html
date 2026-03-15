@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Check LocalStorage</title>
+</head>
+<body>
+    <h1>LocalStorage Check</h1>
+    <div id="result"></div>
+    <script>
+        const studentList = JSON.parse(localStorage.getItem('studentList') || '[]');
+        const adminStudentList = JSON.parse(localStorage.getItem('adminStudentList') || '[]');
+        
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `
+            <h2>Student List:</h2>
+            <pre>${JSON.stringify(studentList, null, 2)}</pre>
+            <h2>Admin Student List:</h2>
+            <pre>${JSON.stringify(adminStudentList, null, 2)}</pre>
+            <h2>Power Limit:</h2>
+            <pre>${JSON.stringify(JSON.parse(localStorage.getItem('powerLimit') || 'null'), null, 2)}</pre>
+            <h2>Violation List:</h2>
+            <pre>${JSON.stringify(JSON.parse(localStorage.getItem('violationList') || '[]'), null, 2)}</pre>
+            <h2>Electric List:</h2>
+            <pre>${JSON.stringify(JSON.parse(localStorage.getItem('electricList') || '[]'), null, 2)}</pre>
+        `;
+    </script>
+</body>
+</html>

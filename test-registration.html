@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试学生注册数据同步</title>
+    <script src="https://unpkg.com/element-plus@2.7.0/dist/index.full.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus@2.7.0/dist/index.css">
+</head>
+<body>
+    <div style="padding: 20px;">
+        <h1>测试学生注册数据同步</h1>
+        
+        <h2>1. 测试注册功能</h2>
+        <form id="registerForm">
+            <div style="margin: 10px 0;">
+                <label>用户名: <input type="text" id="username" value="test1" required></label>
+            </div>
+            <div style="margin: 10px 0;">
+                <label>密码: <input type="password" id="password" value="123456" required></label>
+            </div>
+            <div style="margin: 10px 0;">
+                <label>姓名: <input type="text" id="name" value="测试学生" required></label>
+            </div>
+            <div style="margin: 10px 0;">
+                <label>手机号: <input type="text" id="phone" value="13800138001" required></label>
+            </div>
+            <div style="margin: 10px 0;">
+                <label>宿舍号: <input type="text" id="dormId" value="101" required></label>
+            </div>
+            <button type="button" onclick="testRegister()">测试注册</button>
+        </form>
+        
+        <h2>2. 查看本地存储数据</h2>
+        <button type="button" onclick="showLocalStorage()">查看数据</button>
+        <div id="localStorageData" style="margin: 10px 0; padding: 10px; border: 1px solid #ddd;"></div>
+        
+        <h2>3. 测试宿舍管理数据</h2>
+        <button type="button" onclick="testDormData()">测试宿舍数据</button>
+        <div id="dormData" style="margin: 10px 0; padding: 10px; border: 1px solid #ddd;"></div>
+    </div>
+    
+    <script>
+        // 测试注册功能
+        function testRegister() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const dormId = document.getElementById('dormId').value;
+            
+            // 模拟注册逻辑
+            let studentList = JSON.parse(localStorage.getItem('studentList') || '[]');
+            const isExist = studentList.some(item => item.username === username);
+            
+            if (isExist) {
+                alert('用户名已存在');
+                return;
+            }
+            
+            const newStudent = {
+                username: username,
+                password: password,
+                name: name,
+                phone: phone,
+                dormId: dormId,
+                status: '正常',
+                createTime: new Date().toLocaleString()
+            };
+            
+            studentList.push(newStudent);
+            localStorage.setItem('studentList', JSON.stringify(studentList));
+            
+            // 同步到管理员系统
+            let adminList = JSON.parse(localStorage.getItem('adminStudentList') || '[]');
+            adminList.push({
+                username: newStudent.username,
+                name: newStudent.name,
+                phone: newStudent.phone,
+                dormId: newStudent.dormId,
+                status: '正常',
+                createTime: newStudent.createTime
+            });
+            localStorage.setItem('adminStudentList', JSON.stringify(adminList));
+            
+            alert('注册成功！');
+            showLocalStorage();
+            testDormData();
+        }
+        
+        // 查看本地存储数据
+        function showLocalStorage() {
+            const studentList = JSON.parse(localStorage.getItem('studentList') || '[]');
+            const adminStudentList = JSON.parse(localStorage.getItem('adminStudentList') || '[]');
+            
+            document.getElementById('localStorageData').innerHTML = `
+                <h3>Student List:</h3>
+                <pre>${JSON.stringify(studentList, null, 2)}</pre>
+                <h3>Admin Student List:</h3>
+                <pre>${JSON.stringify(adminStudentList, null, 2)}</pre>
+            `;
+        }
+        
+        // 测试宿舍管理数据
+        function testDormData() {
+            const studentList = JSON.parse(localStorage.getItem('studentList') || '[]');
+            const map = {};
+            
+            studentList.forEach(s => {
+                if (s.dormId) {
+                    map[s.dormId] = {
+                        dormId: s.dormId,
+                        name: s.name,
+                        studentId: s.username
+                    };
+                }
+            });
+            
+            // 生成101-110宿舍
+            const dorms = [];
+            for (let i = 101; i <= 110; i++) {
+                const id = i.toString();
+                dorms.push(map[id] || { dormId: id, name: '', studentId: '' });
+            }
+            
+            document.getElementById('dormData').innerHTML = `
+                <h3>宿舍管理数据:</h3>
+                <table border="1" style="border-collapse: collapse; width: 100%;">
+                    <tr>
+                        <th>宿舍号</th>
+                        <th>学生姓名</th>
+                        <th>学生学号</th>
+                        <th>状态</th>
+                    </tr>
+                    ${dorms.map(dorm => `
+                        <tr>
+                            <td>${dorm.dormId}</td>
+                            <td>${dorm.name || '暂无学生'}</td>
+                            <td>${dorm.studentId || '暂无学生'}</td>
+                            <td>${dorm.studentId ? '已入住' : '空宿舍'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+        
+        // 初始加载数据
+        window.onload = function() {
+            showLocalStorage();
+            testDormData();
+        };
+    </script>
+</body>
+</html>
